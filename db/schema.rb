@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_07_06_154500) do
+ActiveRecord::Schema[7.1].define(version: 2026_07_06_155000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -823,6 +823,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_07_06_154500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_custom_concierge_assistants_on_account_id"
+  end
+
+  create_table "custom_concierge_conversation_sessions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "assistant_id", null: false
+    t.bigint "conversation_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_custom_concierge_conversation_sessions_on_conversation_id", unique: true
   end
 
   create_table "custom_concierge_documents", force: :cascade do |t|
