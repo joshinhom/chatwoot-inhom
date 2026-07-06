@@ -1,7 +1,7 @@
 # AI Concierge MVP — Design Spec
 
 Date: 2026-07-01
-Status: Approved for planning
+Status: Superseded by [2026-07-06-ai-assistant-captain-parity-design.md](2026-07-06-ai-assistant-captain-parity-design.md)
 
 ## Context
 
