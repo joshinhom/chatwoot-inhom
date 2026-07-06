@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_07_06_153500) do
+ActiveRecord::Schema[7.1].define(version: 2026_07_06_154500) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -823,6 +823,34 @@ ActiveRecord::Schema[7.1].define(version: 2026_07_06_153500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_custom_concierge_assistants_on_account_id"
+  end
+
+  create_table "custom_concierge_documents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "assistant_id", null: false
+    t.string "external_link", null: false
+    t.string "name"
+    t.text "content"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assistant_id", "external_link"], name: "index_cc_documents_on_assistant_id_and_external_link", unique: true
+    t.index ["assistant_id"], name: "index_custom_concierge_documents_on_assistant_id"
+  end
+
+  create_table "custom_concierge_responses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "assistant_id", null: false
+    t.text "question", null: false
+    t.text "answer", null: false
+    t.integer "status", default: 0, null: false
+    t.string "documentable_type"
+    t.bigint "documentable_id"
+    t.vector "embedding", limit: 1536
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assistant_id"], name: "index_custom_concierge_responses_on_assistant_id"
+    t.index ["documentable_type", "documentable_id"], name: "index_custom_concierge_responses_on_documentable"
   end
 
   create_table "custom_filters", force: :cascade do |t|
