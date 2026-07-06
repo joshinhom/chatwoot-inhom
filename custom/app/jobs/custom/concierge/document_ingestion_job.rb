@@ -1,0 +1,29 @@
+class Custom::Concierge::DocumentIngestionJob < ApplicationJob
+  queue_as :low
+
+  def perform(document_id)
+    document = Custom::Concierge::Document.find(document_id)
+    document.update!(status: :in_progress)
+    document.responses.destroy_all
+
+    llm = Custom::Concierge::LlmClient.new
+    content = Custom::Concierge::PageFetcherService.new(document.external_link).call
+    faqs = Custom::Concierge::FaqExtractorService.new(content, llm).call
+
+    faqs.each do |faq|
+      document.responses.create!(
+        account_id: document.account_id,
+        assistant: document.assistant,
+        question: faq[:question],
+        answer: faq[:answer],
+        status: :approved,
+        embedding: llm.embed(faq[:question])
+      )
+    end
+
+    document.update!(content: content, status: :available)
+  rescue StandardError => e
+    Rails.logger.error("[Concierge] ingestion failed for #{document_id}: #{e.message}")
+    document&.update(status: :failed)
+  end
+end
