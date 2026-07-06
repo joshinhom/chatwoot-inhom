@@ -4,6 +4,11 @@ class Custom::Concierge::LlmClient
   EMBEDDING_MODEL = 'text-embedding-3-small'.freeze
   CHAT_MODEL = 'gpt-4.1-mini'.freeze
 
+  # NOTE: `api_key:` only gates the NotConfiguredError presence check. The actual
+  # OpenAI calls use whatever `Llm::Config.initialize!` set process-globally from
+  # InstallationConfig — it is NOT routed per instance. Do not pass a per-tenant
+  # key here expecting per-call routing; that would require `Llm::Config.with_api_key`
+  # and is intentionally out of scope for phase 1 (single system key).
   def initialize(api_key: nil)
     @api_key = api_key || InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_API_KEY')&.value
     raise NotConfiguredError, 'OpenAI API key not configured' if @api_key.blank?
