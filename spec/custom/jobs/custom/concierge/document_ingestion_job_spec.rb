@@ -25,4 +25,13 @@ RSpec.describe Custom::Concierge::DocumentIngestionJob, type: :job do
     described_class.perform_now(document.id)
     expect(document.reload).to be_failed
   end
+
+  it 're-raises and does not mark failed when the LLM client is not configured' do
+    allow(Custom::Concierge::LlmClient).to receive(:new)
+      .and_raise(Custom::Concierge::LlmClient::NotConfiguredError)
+
+    expect { described_class.perform_now(document.id) }
+      .to raise_error(Custom::Concierge::LlmClient::NotConfiguredError)
+    expect(document.reload).to be_in_progress
+  end
 end

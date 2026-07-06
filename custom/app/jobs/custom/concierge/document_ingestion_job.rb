@@ -22,6 +22,8 @@ class Custom::Concierge::DocumentIngestionJob < ApplicationJob
     end
 
     document.update!(content: content, status: :available)
+  rescue Custom::Concierge::LlmClient::NotConfiguredError
+    raise # misconfiguration is a setup bug — fail loud, don't mask as a per-document failure
   rescue StandardError => e
     Rails.logger.error("[Concierge] ingestion failed for #{document_id}: #{e.message}")
     document&.update(status: :failed)
