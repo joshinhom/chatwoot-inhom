@@ -519,6 +519,11 @@ Rails.application.routes.draw do
     end
   end
 
+  if ChatwootApp.custom?
+    custom_routes = Rails.root.join('custom/config/routes.rb')
+    instance_eval(File.read(custom_routes)) if custom_routes.exist?
+  end
+
   if ChatwootApp.enterprise?
     namespace :enterprise, defaults: { format: 'json' } do
       namespace :api do
