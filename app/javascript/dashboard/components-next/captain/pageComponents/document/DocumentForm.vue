@@ -7,6 +7,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 
 import Input from 'dashboard/components-next/input/Input.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 
@@ -30,6 +31,7 @@ const formState = {
 const initialState = {
   name: '',
   url: '',
+  content: '',
   documentType: 'url',
   pdfFile: null,
 };
@@ -46,10 +48,15 @@ const validationRules = {
   pdfFile: {
     required: requiredIf(() => state.documentType === 'pdf'),
   },
+  content: {
+    required: requiredIf(() => state.documentType === 'text'),
+    minLength: requiredIf(() => state.documentType === 'text' && minLength(1)),
+  },
 };
 
 const documentTypeOptions = [
   { value: 'url', label: t('CAPTAIN.DOCUMENTS.FORM.TYPE.URL') },
+  { value: 'text', label: t('CAPTAIN.DOCUMENTS.FORM.TYPE.TEXT') },
   { value: 'pdf', label: t('CAPTAIN.DOCUMENTS.FORM.TYPE.PDF') },
 ];
 
@@ -68,6 +75,7 @@ const getErrorMessage = (field, errorKey) => {
 const formErrors = computed(() => ({
   url: getErrorMessage('url', 'URL'),
   pdfFile: getErrorMessage('pdfFile', 'PDF_FILE'),
+  content: getErrorMessage('content', 'TEXT'),
 }));
 
 const handleCancel = () => emit('cancel');
@@ -107,6 +115,9 @@ const prepareDocumentDetails = () => {
   if (state.documentType === 'url') {
     formData.append('document[external_link]', state.url);
     formData.append('document[name]', state.name || state.url);
+  } else if (state.documentType === 'text') {
+    formData.append('document[content]', state.content);
+    formData.append('document[name]', state.name || state.content.slice(0, 40));
   } else {
     formData.append('document[pdf_file]', state.pdfFile);
     formData.append(
@@ -153,6 +164,15 @@ const handleSubmit = async () => {
       :placeholder="t('CAPTAIN.DOCUMENTS.FORM.URL.PLACEHOLDER')"
       :message="formErrors.url"
       :message-type="formErrors.url ? 'error' : 'info'"
+    />
+
+    <TextArea
+      v-if="state.documentType === 'text'"
+      v-model="state.content"
+      :label="t('CAPTAIN.DOCUMENTS.FORM.TEXT.LABEL')"
+      :placeholder="t('CAPTAIN.DOCUMENTS.FORM.TEXT.PLACEHOLDER')"
+      :message="formErrors.content"
+      :message-type="formErrors.content ? 'error' : 'info'"
     />
 
     <div v-if="state.documentType === 'pdf'" class="flex flex-col gap-2">

@@ -12,10 +12,13 @@ class Custom::Api::V1::Accounts::Captain::DocumentsController < Custom::Api::V1:
   def show; end
 
   def create
-    assistant = Current.account.custom_concierge_assistants.find(params[:assistant_id])
+    # The frontend form submits assistant_id nested under document[assistant_id]
+    # (multipart, so it can also carry a PDF), not as a top-level param.
+    assistant = Current.account.custom_concierge_assistants.find(document_params[:assistant_id])
     @document = Custom::Concierge::Document.create!(
       account_id: Current.account.id, assistant: assistant,
-      external_link: document_params[:external_link], name: document_params[:name]
+      external_link: document_params[:external_link], name: document_params[:name],
+      content: document_params[:content]
     )
     Custom::Concierge::DocumentIngestionJob.perform_later(@document.id)
     render :show
@@ -38,6 +41,6 @@ class Custom::Api::V1::Accounts::Captain::DocumentsController < Custom::Api::V1:
   end
 
   def document_params
-    params.require(:document).permit(:external_link, :name)
+    params.require(:document).permit(:assistant_id, :external_link, :name, :content)
   end
 end

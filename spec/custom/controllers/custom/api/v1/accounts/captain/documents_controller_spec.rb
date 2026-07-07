@@ -9,18 +9,28 @@ RSpec.describe 'Captain Documents API', type: :request do
   it 'creates a document and enqueues ingestion' do
     expect(Custom::Concierge::DocumentIngestionJob).to receive(:perform_later)
     post "/api/v1/accounts/#{account.id}/captain/documents",
-         params: { assistant_id: assistant.id,
-                   document: { external_link: 'https://example.com/x' } },
+         params: { document: { assistant_id: assistant.id, external_link: 'https://example.com/x' } },
          headers: admin.create_new_auth_token
     expect(response).to have_http_status(:success)
     expect(Custom::Concierge::Document.count).to eq(1)
   end
 
+  it 'creates a pasted-text document (no URL) and enqueues ingestion' do
+    expect(Custom::Concierge::DocumentIngestionJob).to receive(:perform_later)
+    post "/api/v1/accounts/#{account.id}/captain/documents",
+         params: { document: { assistant_id: assistant.id, name: 'Pricing notes',
+                               content: 'Our basic plan is $10/month.' } },
+         headers: admin.create_new_auth_token
+    expect(response).to have_http_status(:success)
+    doc = Custom::Concierge::Document.last
+    expect(doc.external_link).to be_nil
+    expect(doc.content).to eq('Our basic plan is $10/month.')
+  end
+
   it 'forbids a non-admin agent from creating a document' do
     expect do
       post "/api/v1/accounts/#{account.id}/captain/documents",
-           params: { assistant_id: assistant.id,
-                     document: { external_link: 'https://example.com/x' } },
+           params: { document: { assistant_id: assistant.id, external_link: 'https://example.com/x' } },
            headers: agent.create_new_auth_token
     end.not_to change(Custom::Concierge::Document, :count)
     expect(response).to have_http_status(:unauthorized)

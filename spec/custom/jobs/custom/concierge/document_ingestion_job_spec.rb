@@ -19,6 +19,17 @@ RSpec.describe Custom::Concierge::DocumentIngestionJob, type: :job do
     expect(document.reload).to be_available
   end
 
+  it 'ingests a pasted-text document from its content without fetching a URL' do
+    text_document = create(:custom_concierge_document, external_link: nil, content: 'pasted knowledge')
+    expect_any_instance_of(Custom::Concierge::PageFetcherService).not_to receive(:call)
+    expect(Custom::Concierge::FaqExtractorService).to receive(:new)
+      .with('pasted knowledge', anything).and_call_original
+
+    expect { described_class.perform_now(text_document.id) }
+      .to change { text_document.assistant.responses.approved.count }.by(1)
+    expect(text_document.reload).to be_available
+  end
+
   it 'marks failed when fetching raises' do
     allow_any_instance_of(Custom::Concierge::PageFetcherService)
       .to receive(:call).and_raise(StandardError)

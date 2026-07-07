@@ -7,7 +7,8 @@ class Custom::Concierge::DocumentIngestionJob < ApplicationJob
     document.responses.destroy_all
 
     llm = Custom::Concierge::LlmClient.new
-    content = Custom::Concierge::PageFetcherService.new(document.external_link).call
+    # URL documents are fetched; pasted-text documents already carry their content.
+    content = document.external_link.present? ? Custom::Concierge::PageFetcherService.new(document.external_link).call : document.content
     faqs = Custom::Concierge::FaqExtractorService.new(content, llm).call
 
     faqs.each do |faq|

@@ -806,12 +806,18 @@
         "TYPE": {
           "LABEL": "Document Type",
           "URL": "URL",
-          "PDF": "PDF File"
+          "PDF": "PDF File",
+          "TEXT": "Text"
         },
         "URL": {
           "LABEL": "URL",
           "PLACEHOLDER": "Enter the URL of the document",
           "ERROR": "Please provide a valid URL for the document"
+        },
+        "TEXT": {
+          "LABEL": "Text",
+          "PLACEHOLDER": "Paste the text to use as a knowledge source",
+          "ERROR": "Please enter some text for the document"
         },
         "PDF_FILE": {
           "LABEL": "PDF File",
