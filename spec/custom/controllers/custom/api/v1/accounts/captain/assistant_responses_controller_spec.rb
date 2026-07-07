@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Captain Assistant Responses API', type: :request do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:agent) { create(:user, account: account, role: :agent) }
   let(:assistant) { create(:custom_concierge_assistant, account: account) }
 
   it 'lists pending responses filtered by status' do
@@ -31,6 +32,17 @@ RSpec.describe 'Captain Assistant Responses API', type: :request do
     expect(response.parsed_body['id']).to eq(response_record.id)
   end
 
+  it 'allows a non-admin agent to list and show responses' do
+    response_record = create(:custom_concierge_response, account: account, assistant: assistant, status: :pending)
+    get "/api/v1/accounts/#{account.id}/captain/assistant_responses",
+        params: { assistant_id: assistant.id }, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:success)
+
+    get "/api/v1/accounts/#{account.id}/captain/assistant_responses/#{response_record.id}",
+        headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:success)
+  end
+
   it 'edits question/answer without approving' do
     response_record = create(:custom_concierge_response, account: account, assistant: assistant, status: :pending)
     put "/api/v1/accounts/#{account.id}/captain/assistant_responses/#{response_record.id}",
@@ -40,6 +52,15 @@ RSpec.describe 'Captain Assistant Responses API', type: :request do
     expect(response_record.reload.question).to eq('Updated question?')
     expect(response_record).to be_pending
     expect(response_record.embedding).to be_nil
+  end
+
+  it 'forbids a non-admin agent from updating (approving) a response' do
+    response_record = create(:custom_concierge_response, account: account, assistant: assistant, status: :pending)
+    put "/api/v1/accounts/#{account.id}/captain/assistant_responses/#{response_record.id}",
+        params: { assistant_response: { status: 'approved' } },
+        headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:unauthorized)
+    expect(response_record.reload).to be_pending
   end
 
   it 'approves a response and computes embedding' do
@@ -70,5 +91,14 @@ RSpec.describe 'Captain Assistant Responses API', type: :request do
              headers: admin.create_new_auth_token
     end.to change(Custom::Concierge::Response, :count).by(-1)
     expect(response).to have_http_status(:success)
+  end
+
+  it 'forbids a non-admin agent from destroying a response' do
+    response_record = create(:custom_concierge_response, account: account, assistant: assistant)
+    expect do
+      delete "/api/v1/accounts/#{account.id}/captain/assistant_responses/#{response_record.id}",
+             headers: agent.create_new_auth_token
+    end.not_to change(Custom::Concierge::Response, :count)
+    expect(response).to have_http_status(:unauthorized)
   end
 end

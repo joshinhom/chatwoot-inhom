@@ -1,4 +1,5 @@
 class Custom::Api::V1::Accounts::Captain::InboxesController < Custom::Api::V1::Accounts::Captain::BaseController
+  before_action -> { check_authorization(Custom::Concierge::Assistant) }
   before_action :set_assistant
 
   def index

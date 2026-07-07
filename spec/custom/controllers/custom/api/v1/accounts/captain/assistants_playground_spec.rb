@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Captain Playground API', type: :request do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:agent) { create(:user, account: account, role: :agent) }
   let(:assistant) { create(:custom_concierge_assistant, account: account) }
 
   before do
@@ -24,6 +25,18 @@ RSpec.describe 'Captain Playground API', type: :request do
       expect(response.parsed_body['reply']).to eq('Test reply')
       expect(response.parsed_body['handoff']).to eq(false)
       expect(response.parsed_body['handoff_summary']).to be_nil
+    end
+
+    it 'allows a non-admin agent to use the playground' do
+      allow_any_instance_of(Custom::Concierge::ResponseBuilderService).to receive(:generate)
+        .and_return({ reply: 'Test reply', handoff: false, handoff_summary: nil })
+
+      post "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/playground",
+           params: { message_content: 'hi', message_history: [] },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['reply']).to eq('Test reply')
     end
 
     it 'builds history from message_history plus the final user message' do

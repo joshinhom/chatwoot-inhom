@@ -1,4 +1,5 @@
 class Custom::Api::V1::Accounts::Captain::AssistantResponsesController < Custom::Api::V1::Accounts::Captain::BaseController
+  before_action -> { check_authorization(Custom::Concierge::Response) }
   before_action :set_response, only: [:show, :update, :destroy]
 
   def index

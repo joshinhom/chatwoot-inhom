@@ -1,8 +1,9 @@
 class Custom::Api::V1::Accounts::Captain::DocumentsController < Custom::Api::V1::Accounts::Captain::BaseController
+  before_action -> { check_authorization(Custom::Concierge::Document) }
   before_action :set_document, only: [:show, :destroy, :sync]
 
   def index
-    @documents = Custom::Concierge::Document.where(account_id: Current.account.id)
+    @documents = Custom::Concierge::Document.where(account_id: Current.account.id).includes(:assistant)
     @documents = @documents.where(assistant_id: params[:assistant_id]) if params[:assistant_id].present?
     @documents = @documents.where('name ILIKE ?', "%#{params[:search_key]}%") if params[:search_key].present?
     @documents = @documents.order(created_at: :desc).page(params[:page])
