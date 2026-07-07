@@ -27,13 +27,13 @@ class Custom::Api::V1::Accounts::Captain::AssistantsController < Custom::Api::V1
   end
 
   def playground
-    assistant = Current.account.custom_concierge_assistants.find(params[:id])
+    @assistant = Current.account.custom_concierge_assistants.find(params[:id])
     history = Array(params[:message_history]).map do |m|
       { role: (m[:role] || m['role'] || 'user').to_s, content: m[:content] || m['content'] }
     end
     history << { role: 'user', content: params[:message_content] }
 
-    @result = Custom::Concierge::ResponseBuilderService.new(assistant: assistant, history: history).generate
+    @result = Custom::Concierge::ResponseBuilderService.new(assistant: @assistant, history: history).generate
   end
 
   private

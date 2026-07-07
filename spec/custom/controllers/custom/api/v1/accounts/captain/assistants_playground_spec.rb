@@ -22,7 +22,9 @@ RSpec.describe 'Captain Playground API', type: :request do
       end.to not_change(Conversation, :count).and(not_change(Message, :count))
 
       expect(response).to have_http_status(:success)
-      expect(response.parsed_body['reply']).to eq('Test reply')
+      # The frontend AssistantPlayground.vue reads `response` and `agent_name`.
+      expect(response.parsed_body['response']).to eq('Test reply')
+      expect(response.parsed_body['agent_name']).to eq(assistant.name)
       expect(response.parsed_body['handoff']).to eq(false)
       expect(response.parsed_body['handoff_summary']).to be_nil
     end
@@ -36,7 +38,7 @@ RSpec.describe 'Captain Playground API', type: :request do
            headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
-      expect(response.parsed_body['reply']).to eq('Test reply')
+      expect(response.parsed_body['response']).to eq('Test reply')
     end
 
     it 'builds history from message_history plus the final user message' do
