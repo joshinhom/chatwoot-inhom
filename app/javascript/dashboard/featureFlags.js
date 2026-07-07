@@ -51,7 +51,8 @@ export const FEATURE_FLAGS = {
 
 export const PREMIUM_FEATURES = [
   FEATURE_FLAGS.SLA,
-  FEATURE_FLAGS.CAPTAIN,
+  // CAPTAIN is our self-built assistant (custom/), gated only by the
+  // captain_integration account flag — not an enterprise-plan paywall.
   FEATURE_FLAGS.CAPTAIN_CUSTOM_TOOLS,
   FEATURE_FLAGS.CUSTOM_ROLES,
   FEATURE_FLAGS.AUDIT_LOGS,
